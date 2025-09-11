@@ -11,6 +11,7 @@ import * as actions from '../../store/actions/index';
 import classes from './PokeBuilder.module.css';
 import Carousel from '../Carousel/Carousel';
 import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 
 class PokeBuilder extends Component {
 
@@ -29,7 +30,7 @@ class PokeBuilder extends Component {
         }
         else {
             this.props.onSetAuthRedirectPath('/checkout')
-            this.props.history.push('/auth');
+            this.props.navigate('/auth');
         }
     }
 
@@ -39,7 +40,7 @@ class PokeBuilder extends Component {
 
     purchaseContinueHandler = () => {
         this.props.onInitPurchase();
-        this.props.history.push('/checkout');
+        this.props.navigate('/checkout');
     }
 
     updatePurchaseState(ingredients) {
@@ -172,4 +173,10 @@ const mapDispatchToProps = dispatch => {
     }
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(withErrorHandler(PokeBuilder, axios));
+// Wrapper component to provide navigate function
+const PokeBuilderWrapper = (props) => {
+    const navigate = useNavigate();
+    return <PokeBuilder {...props} navigate={navigate} />;
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(withErrorHandler(PokeBuilderWrapper, axios));

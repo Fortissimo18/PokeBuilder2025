@@ -6,8 +6,8 @@ const navigationItem = (props) => (
     <li className={classes.NavigationItem}>
         <NavLink
             to={props.link}
-            exact={props.exact}
-            activeClassName={classes.active}>
+            end={props.exact}
+            className={({ isActive }) => isActive ? classes.active : ''}>
             {props.children}
         </NavLink>
     </li>
