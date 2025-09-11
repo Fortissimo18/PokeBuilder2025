@@ -9,7 +9,7 @@ const withErrorHandler = (WrappedComponent, axios) => {
             error: null
         }
 
-        componentWillMount() {
+        componentDidMount() {
             this._isMounted = false;
 
             this.reqInterceptor = axios.interceptors.request.use(req => {
