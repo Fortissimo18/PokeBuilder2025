@@ -1,21 +1,16 @@
-import React, { Component } from 'react';
+import React, { useEffect } from 'react';
 import * as actions from '../../../store/actions/index';
 import { Navigate } from 'react-router-dom';
-import { connect } from 'react-redux';
+import { useDispatch } from 'react-redux';
 
-class Logout extends Component {
-    componentDidMount() {
-        this.props.onLogout()
-    }
-    render() {
-        return <Navigate to="/" replace />;
-    }
-}
+const Logout = () => {
+    const dispatch = useDispatch();
+    
+    useEffect(() => {
+        dispatch(actions.logout());
+    }, [dispatch]);
+    
+    return <Navigate to="/" replace />;
+};
 
-const mapDispatchToProps = dispatch => {
-    return {
-        onLogout: () => dispatch(actions.logout())
-    }
-}
-
-export default connect(null, mapDispatchToProps)(Logout);
+export default Logout;

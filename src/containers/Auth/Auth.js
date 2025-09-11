@@ -1,8 +1,8 @@
-import React, { Component } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Input from '../../components/UI/Input/Input';
 import classes from './Auth.module.css';
 import * as actions from '../../store/actions/index';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import Spinner from '../../components/UI/Spinner/Spinner';
 import { Navigate } from 'react-router-dom';
 import { checkValidity } from '../../shared/utility';
@@ -10,122 +10,123 @@ import bgImg from '../../assets/images/pokeIngredients/Cinnamon.png';
 import { motion } from 'framer-motion';
 import Auxilliary from '../../hoc/Auxilliary';
 import { default as ErrMsg } from '../../shared/errMsg';
-class Auth extends Component {
+const Auth = () => {
+    const dispatch = useDispatch();
+    const loading = useSelector(state => state.auth.loading);
+    const signInError = useSelector(state => state.auth.signInError);
+    const signUpError = useSelector(state => state.auth.signUpError);
+    const isAuthenticated = useSelector(state => state.auth.token !== null);
+    const buildingPoke = useSelector(state => state.pokeBuilder.building);
+    const authRedirectPath = useSelector(state => state.auth.authRedirectPath);
 
-    state = {
-        controls: {
-            signUp: {
-                email: {
-                    elementType: 'input',
-                    elementConfig: {
-                        type: 'email',
-                        placeholder: 'Email'
-                    },
-                    value: '',
-                    validation: {
-                        required: true,
-                        isEmail: true
-                    },
-                    validity: { value: false, errorMessage: null },
-                    touched: false
+    const [controls, setControls] = useState({
+        signUp: {
+            email: {
+                elementType: 'input',
+                elementConfig: {
+                    type: 'email',
+                    placeholder: 'Email'
                 },
-                password: {
-                    elementType: 'input',
-                    elementConfig: {
-                        type: 'password',
-                        placeholder: 'Password'
-                    },
-                    value: '',
-                    validation: {
-                        required: true,
-                        minLength: 6
-                    },
-                    validity: { value: false, errorMessage: null },
-                    touched: false
+                value: '',
+                validation: {
+                    required: true,
+                    isEmail: true
                 },
-                name: {
-                    elementType: 'input',
-                    elementConfig: {
-                        type: 'name',
-                        placeholder: 'Name'
-                    },
-                    value: '',
-                    validation: {
-                        required: true,
-                        maxLength: 25
-                    },
-                    validity: { value: false, errorMessage: null },
-                    touched: false
-                },
+                validity: { value: false, errorMessage: null },
+                touched: false
             },
-            signIn: {
-                email: {
-                    elementType: 'input',
-                    elementConfig: {
-                        type: 'email',
-                        placeholder: 'Email'
-                    },
-                    value: '',
-                    validation: {
-                        required: true,
-                        isEmail: true
-                    },
-                    validity: { value: false, errorMessage: null },
-                    touched: false
+            password: {
+                elementType: 'input',
+                elementConfig: {
+                    type: 'password',
+                    placeholder: 'Password'
                 },
-                password: {
-                    elementType: 'input',
-                    elementConfig: {
-                        type: 'password',
-                        placeholder: 'Password'
-                    },
-                    value: '',
-                    validation: {
-                        required: true,
-                        minLength: 6
-                    },
-                    validity: { value: false, errorMessage: null },
-                    touched: false
+                value: '',
+                validation: {
+                    required: true,
+                    minLength: 6
                 },
+                validity: { value: false, errorMessage: null },
+                touched: false
+            },
+            name: {
+                elementType: 'input',
+                elementConfig: {
+                    type: 'name',
+                    placeholder: 'Name'
+                },
+                value: '',
+                validation: {
+                    required: true,
+                    maxLength: 25
+                },
+                validity: { value: false, errorMessage: null },
+                touched: false
             },
         },
-        isSignUp: true,
-    }
+        signIn: {
+            email: {
+                elementType: 'input',
+                elementConfig: {
+                    type: 'email',
+                    placeholder: 'Email'
+                },
+                value: '',
+                validation: {
+                    required: true,
+                    isEmail: true
+                },
+                validity: { value: false, errorMessage: null },
+                touched: false
+            },
+            password: {
+                elementType: 'input',
+                elementConfig: {
+                    type: 'password',
+                    placeholder: 'Password'
+                },
+                value: '',
+                validation: {
+                    required: true,
+                    minLength: 6
+                },
+                validity: { value: false, errorMessage: null },
+                touched: false
+            },
+        },
+    });
+    const [isSignUp, setIsSignUp] = useState(true);
 
-    componentDidMount() {
-        if (!this.props.buildingPoke && this.props.authRedirectPath !== '/') {
-            this.props.onSetAuthRedirectPath();
+    useEffect(() => {
+        if (!buildingPoke && authRedirectPath !== '/') {
+            dispatch(actions.setAuthRedirectPath('/'));
         }
-    }
+    }, [buildingPoke, authRedirectPath, dispatch]);
 
-    inputChangedHandler = (event, controlType, controlName) => {
+    const inputChangedHandler = useCallback((event, controlType, controlName) => {
         const updatedControls = {
-            ...this.state.controls[controlType],
+            ...controls[controlType],
             [controlName]: {
-                ...this.state.controls[controlType][controlName],
+                ...controls[controlType][controlName],
                 value: event.target.value,
-                validity: checkValidity(event.target.value, this.state.controls[controlType][controlName].validation),
+                validity: checkValidity(event.target.value, controls[controlType][controlName].validation),
                 touched: true
             }
         };
-        this.setState(({ controls }) => ({ controls: { ...controls, [controlType]: updatedControls } }));
-    }
+        setControls(prevControls => ({ ...prevControls, [controlType]: updatedControls }));
+    }, [controls]);
 
-    submitHandler = (event, type) => {
+    const submitHandler = useCallback((event, type) => {
         event.preventDefault();
-        this.props.onAuth(this.state.controls[type].email.value, this.state.controls[type].password.value, this.state.isSignUp);
-    }
+        dispatch(actions.auth(controls[type].email.value, controls[type].password.value, isSignUp));
+    }, [dispatch, controls, isSignUp]);
 
-    switchAuthModeHandler = () => {
-        this.setState(prevState => {
-            return {
-                isSignUp: !prevState.isSignUp
-            }
-        });
-    }
+    const switchAuthModeHandler = useCallback(() => {
+        setIsSignUp(prevState => !prevState);
+    }, []);
 
     //arrange the error message from firebase
-    arrangeErrorMessage = (message) => {
+    const arrangeErrorMessage = useCallback((message) => {
         let errorMessage = null;
 
         if (message) {
@@ -136,14 +137,14 @@ class Auth extends Component {
             );
         }
         return errorMessage;
-    }
+    }, []);
 
-    arrangeForm = (type) => {
+    const arrangeForm = useCallback((type) => {
         const formElementsArray = [];
-        for (let key in this.state.controls[type]) {
+        for (let key in controls[type]) {
             formElementsArray.push({
                 id: key,
-                config: this.state.controls[type][key]
+                config: controls[type][key]
             });
         }
         let form = formElementsArray.map(formElement => (
@@ -154,50 +155,48 @@ class Auth extends Component {
                 value={formElement.config.value}
                 valid={formElement.config.validity}
                 touched={formElement.config.touched}
-                changed={(event) => this.inputChangedHandler(event, type, formElement.id)}
+                changed={(event) => inputChangedHandler(event, type, formElement.id)}
                 backgroundImg={bgImg}
                 required={formElement.config.validation.required}
             />
         ));
         return form;
-    }
+    }, [controls, inputChangedHandler]);
 
-    checkFormValidity = (type) => {
+    const checkFormValidity = useCallback((type) => {
         let formValid = true;
-        for (let key in this.state.controls[type]) {
-            formValid = formValid && this.state.controls[type][key].validity.value
+        for (let key in controls[type]) {
+            formValid = formValid && controls[type][key].validity.value
         }
 
         return formValid;
+    }, [controls]);
+
+    let signUpForm = arrangeForm('signUp');
+    let signInForm = arrangeForm('signIn');
+
+    if (loading) {
+        if(window.visualViewport.width <= 480){
+            signInForm = <Spinner displaytop='0vh' displayleft='23vw' />
+            signUpForm = <Spinner displaytop='0vh' displayleft='23vw' />
+        }
+        else{
+            signInForm = <Spinner displaytop='5vh' displayleft='37%' />
+            signUpForm = <Spinner displaytop='5vh' displayleft='37%' />
+        }
     }
 
-    render() {
+    const signUpErrorMessage = arrangeErrorMessage(signUpError);
+    const signInErrorMessage = arrangeErrorMessage(signInError);
 
-        let signUpForm = this.arrangeForm('signUp');
-        let signInForm = this.arrangeForm('signIn');
+    let disableSignUpButton = !checkFormValidity('signUp');
+    let disableSignInButton = !checkFormValidity('signIn');
 
-        if (this.props.loading) {
-            if(window.visualViewport.width <= 480){
-                signInForm = <Spinner displaytop='0vh' displayleft='23vw' />
-                signUpForm = <Spinner displaytop='0vh' displayleft='23vw' />
-            }
-            else{
-                signInForm = <Spinner displaytop='5vh' displayleft='37%' />
-                signUpForm = <Spinner displaytop='5vh' displayleft='37%' />
-            }
-        }
+    let authRedirect = null;
 
-        const signUpErrorMessage = this.arrangeErrorMessage(this.props.signUpError);
-        const signInErrorMessage = this.arrangeErrorMessage(this.props.signInError);
-
-        let disableSignUpButton = !this.checkFormValidity('signUp');
-        let disableSignInButton = !this.checkFormValidity('signIn');
-
-        let authRedirect = null;
-
-        if (this.props.isAuthenticated) {
-            authRedirect = <Navigate to={this.props.authRedirectPath} replace />
-        }
+    if (isAuthenticated) {
+        authRedirect = <Navigate to={authRedirectPath} replace />
+    }
         
         //set up page transitiont animation style
         const pageTransitionVariant = {
@@ -226,88 +225,68 @@ class Auth extends Component {
         };
 
 
-        return (
-            <Auxilliary>
-                {authRedirect}
-                <motion.div
-                    variants={pageTransitionVariant}
-                    initial='initial'
-                    animate='animate'
-                    transition='transition'
-                    exit='exit'
-                    className={classes.LoginBG}>
-                </motion.div>
-                <motion.div
-                    variants={blockTransitionVariant}
-                    initial='initial'
-                    animate='animate'
-                    exit='exit'>
+    return (
+        <Auxilliary>
+            {authRedirect}
+            <motion.div
+                variants={pageTransitionVariant}
+                initial='initial'
+                animate='animate'
+                transition='transition'
+                exit='exit'
+                className={classes.LoginBG}>
+            </motion.div>
+            <motion.div
+                variants={blockTransitionVariant}
+                initial='initial'
+                animate='animate'
+                exit='exit'>
 
-                    <div className={classes.Section}>
-                        <h1 className={classes.Heading}>
-                            <span>Log In</span>
-                            <span>Sign Up</span>
-                        </h1>
+                <div className={classes.Section}>
+                    <h1 className={classes.Heading}>
+                        <span>Log In</span>
+                        <span>Sign Up</span>
+                    </h1>
 
-                        <input className={classes.Checkbox} type="checkbox" id="reg-log" name="reg-log" onClick={this.switchAuthModeHandler} />
-                        <label htmlFor="reg-log"></label>
-                        <div className={classes.Card3dWrap}>
-                            <div className={classes.Card3dWrapper}>
-                                <form onSubmit={event => { this.submitHandler(event, 'signUp') }} className={classes.CardFront}>
+                    <input className={classes.Checkbox} type="checkbox" id="reg-log" name="reg-log" onClick={switchAuthModeHandler} />
+                    <label htmlFor="reg-log"></label>
+                    <div className={classes.Card3dWrap}>
+                        <div className={classes.Card3dWrapper}>
+                            <form onSubmit={event => { submitHandler(event, 'signUp') }} className={classes.CardFront}>
+                                <div className={classes.CenterWrap}>
+                                    <h2 >Sign Up</h2>
+                                    {signUpForm}
+                                    {signUpErrorMessage}
+                                    {disableSignUpButton ? <button disabled={true} className={classes.AuthButton}>
+                                        <div className={classes.Circle}></div>Submit
+                                    </button>
+                                        : <button disabled={false} className={[classes.AuthButton, classes.Shadow].join(' ')}>
+                                            <div className={classes.Circle}></div>Submit
+                                        </button>}
+                                </div>
+                            </form>
+
+                            <form onSubmit={event => { submitHandler(event, 'signIn') }} className={classes.CardBack}>
+                                <div >
                                     <div className={classes.CenterWrap}>
-                                        <h2 >Sign Up</h2>
-                                        {signUpForm}
-                                        {signUpErrorMessage}
-                                        {disableSignUpButton ? <button disabled={true} className={classes.AuthButton}>
+                                        <h2 >Log In</h2>
+                                        {signInForm}
+                                        {signInErrorMessage}
+                                        {disableSignInButton ? <button disabled={true} className={classes.AuthButton}>
                                             <div className={classes.Circle}></div>Submit
                                         </button>
                                             : <button disabled={false} className={[classes.AuthButton, classes.Shadow].join(' ')}>
                                                 <div className={classes.Circle}></div>Submit
                                             </button>}
                                     </div>
-                                </form>
-
-                                <form onSubmit={event => { this.submitHandler(event, 'signIn') }} className={classes.CardBack}>
-                                    <div >
-                                        <div className={classes.CenterWrap}>
-                                            <h2 >Log In</h2>
-                                            {signInForm}
-                                            {signInErrorMessage}
-                                            {disableSignInButton ? <button disabled={true} className={classes.AuthButton}>
-                                                <div className={classes.Circle}></div>Submit
-                                            </button>
-                                                : <button disabled={false} className={[classes.AuthButton, classes.Shadow].join(' ')}>
-                                                    <div className={classes.Circle}></div>Submit
-                                                </button>}
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
+                                </div>
+                            </form>
                         </div>
                     </div>
-                </motion.div>
-            </Auxilliary>
-        );
-    }
-}
-
-const mapStateToProps = state => {
-    return {
-        loading: state.auth.loading,
-        signInError: state.auth.signInError,
-        signUpError: state.auth.signUpError,
-        isAuthenticated: state.auth.token !== null,
-        buildingPoke: state.pokeBuilder.building,
-        authRedirectPath: state.auth.authRedirectPath
-    }
-}
-
-
-const mapDispatchToProps = dispatch => {
-    return {
-        onAuth: (email, password, isSignUp) => dispatch(actions.auth(email, password, isSignUp)),
-        onSetAuthRedirectPath: () => dispatch(actions.setAuthRedirectPath('/'))
-    }
+                </div>
+            </motion.div>
+        </Auxilliary>
+    );
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(Auth);
+export default Auth;

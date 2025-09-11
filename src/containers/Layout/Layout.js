@@ -1,46 +1,38 @@
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 import Auxilliary from '../../hoc/Auxilliary';
 import classes from './Layout.module.css';
 import Toolbar from '../../components/Navigation/Toolbar/Toolbar';
 import SideDrawer from '../../components/Navigation/SideDrawer/SideDrawer';
-import { connect } from 'react-redux';
+import { useSelector } from 'react-redux';
 
-class Layout extends Component {
+const Layout = ({ children }) => {
+    const isAuthenticated = useSelector(state => state.auth.token !== null);
+    const [showSideDrawer, setShowSideDrawer] = useState(false);
 
-    state = {
-        showSideDrawer: false
-    }
+    const closeSideDrawerHandler = () => {
+        setShowSideDrawer(false);
+    };
 
-    closeSideDrawerHandler = () => {
-        this.setState({ showSideDrawer: false });
-    }
+    const toggleSideDrawerHandler = () => {
+        setShowSideDrawer(prevState => !prevState);
+    };
 
-    toggleSideDrawerHandler = () => {
-        this.setState((prevState) => { return { showSideDrawer: !prevState.SideDrawer }; });
-    }
-
-    render() {
-        return (<Auxilliary>
+    return (
+        <Auxilliary>
             <div>
                 <Toolbar
-                    isAuth={this.props.isAuthenticated}
-                    menuClicked={this.toggleSideDrawerHandler} />
+                    isAuth={isAuthenticated}
+                    menuClicked={toggleSideDrawerHandler} />
                 <SideDrawer
-                    isAuth={this.props.isAuthenticated}
-                    open={this.state.showSideDrawer} closed={this.closeSideDrawerHandler} />
+                    isAuth={isAuthenticated}
+                    open={showSideDrawer} 
+                    closed={closeSideDrawerHandler} />
             </div>
             <main className={classes.Content}>
-                {this.props.children}
+                {children}
             </main>
         </Auxilliary>
-        );
-    }
-}
+    );
+};
 
-const mapStateToProps = state => {
-    return {
-        isAuthenticated: state.auth.token !== null
-    };
-}
-
-export default connect(mapStateToProps)(Layout);
+export default Layout;

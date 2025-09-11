@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import React, { useEffect, useState } from 'react';
 import Layout from './containers/Layout/Layout';
 import PokeBuilder from './containers/PokeBuilder/PokeBuilder';
 import { Route, Routes, useLocation, Navigate } from 'react-router-dom';
@@ -6,7 +6,7 @@ import CheckOut from './containers/CheckOut/CheckOut';
 import Orders from './containers/Orders/Orders';
 import Auth from './containers/Auth/Auth';
 import Logout from './containers/Auth/Logout/Logout';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import *  as actions from './store/actions/index';
 import Cursor from './components/UI/Cursor/Cursor';
 import { AnimatePresence } from 'framer-motion';
@@ -58,45 +58,36 @@ const AppRoutes = ({ isAuthenticated, smallScreen }) => {
   return <div>{page}</div>;
 };
 
-class App extends Component {
+const App = () => {
+  const dispatch = useDispatch();
+  const isAuthenticated = useSelector(state => state.auth.token !== null);
+  const [smallScreen, setSmallScreen] = useState(window.matchMedia('(max-device-width: 480px)').matches);
 
-  componentDidMount() {
-    this.props.onTryAutoSignup();
-    window.addEventListener('resize', this.updateDimensions);
-  }
+  useEffect(() => {
+    dispatch(actions.authCheckState());
+    
+    const updateDimensions = () => {
+      if (window.matchMedia('(max-device-width: 480px)').matches) {
+        setSmallScreen(true);
+      } else {
+        setSmallScreen(false);
+      }
+    };
 
-  state = { smallScreen: window.matchMedia('(max-device-width: 480px)').matches };
+    window.addEventListener('resize', updateDimensions);
+    
+    // Cleanup function
+    return () => {
+      window.removeEventListener('resize', updateDimensions);
+    };
+  }, [dispatch]);
 
-  updateDimensions = () => {
-    if (window.matchMedia('(max-device-width: 480px)').matches) {
-      this.setState({ smallScreen: true });
-    }
-    else {
-      this.setState({ smallScreen: false });
-    }
-  }
+  return (
+    <AppRoutes 
+      isAuthenticated={isAuthenticated} 
+      smallScreen={smallScreen} 
+    />
+  );
+};
 
-  render() {
-    return (
-      <AppRoutes 
-        isAuthenticated={this.props.isAuthenticated} 
-        smallScreen={this.state.smallScreen} 
-      />
-    );
-  }
-}
-
-const mapStateToProps = state => {
-  return {
-    isAuthenticated: state.auth.token !== null
-  };
-}
-
-
-const mapDispatchToProps = dispatch => {
-  return {
-    onTryAutoSignup: () => dispatch(actions.authCheckState())
-  };
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(App);
+export default App;
