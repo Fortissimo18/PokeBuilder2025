@@ -1,44 +1,25 @@
 # Poke Online Ordering Website
+
 Spending most of my time on back-end development previously, I'm glad to deliver my first front-end focused project with React!
 
 The structure of this poke ordering website came from the popular Udemy React course project "Burger Builder" by Maximillian. I found it quite suitable for the poke bowls I often order online, and that's how this variation comes.
 
 ## Ideas Behind
 Dining out isn't always about food. The music, ambience, lightning and conversations are all memories you share with your beloved ones. When dining out becomes a luxury during the lockdown, why can't we, at least try to, simulate the onsite dining experience for ordering online? 
-
 ## Features
-Site URL: https://lantings-poke.web.app/
 ### Ordering
 The ordering steps imitates the common ordering process of poke bowls on online delivery  Apps. Users need to sign in before choosing at least one ingredient from the base, proteins, and toppings.
 
-<p align="center"><img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/Order.gif" width="720" height="405" /></p>
 
 After choosing the ingredients, users need to provide the delivery information by filling out the form.
 
-<p align="center"><img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/ContactInfo.gif" width="720" height="405" /></p>
 
 ### Sign Up/ In
-
 The sign up/in form can be switched with a toggle arrow without changing the URL. Input validity messages are shown in real-time when users type in.
-
-<p align="center"><img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/SignUp.gif" width="720" height="405" /></p>
 
 ### View your Orders
 Viewing your previous orders on the "My Account" page when signed in. Currently, the detailed order information including time, and delivery address, and the order management function is under development.
 
-<p align="center"><img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/MyAccount.gif" width="720" height="405" /></p>
-
-### Mobile Version UI
-<p align="center">
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/Order.PNG" width="207" height="368"/>
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/OrderSummary.PNG" width="207" height="368"/>
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/ContactInfo.PNG" width="207" height="368"/>
-</p>
-<p align="center">
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/SignUp.PNG" width="207" height="368"/>
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/MyAccount.PNG" width="207" height="368"/>
-  <img src="https://github.com/Fortissimo18/PokeBuilder/blob/main/demo/Menu.PNG" width="207" height="368"/>
-</p>
 
 ## Framework and Techs
 This single-page web app uses React as the framework. Below are the detailed techs used: 
