@@ -1,8 +1,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
-import 'mdb-react-ui-kit/dist/css/mdb.min.css'
 
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
@@ -13,7 +12,7 @@ import pokeBuilderReducer from './store/reducers/pokeBuilder';
 import orderReducer from './store/reducers/order';
 import authReducer from './store/reducers/auth';
 
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 //redux development tools will only be visible in dev mode 
 
 let composeEnhancers = compose;
@@ -39,10 +38,9 @@ const app = (
 
 )
 
-
-ReactDOM.render(
-  app, document.getElementById('root')
-);
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(app);
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))

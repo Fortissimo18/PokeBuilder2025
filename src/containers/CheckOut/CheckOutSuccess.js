@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 import classes from './CheckOutSuccess.module.css';
 import Auxilliary from '../../hoc/Auxilliary';
 import successModalBG from '../../assets/images/pokeIngredients/Lemon.jpg';
-import { withRouter } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 class CheckOutSuccess extends Component {
     render() {
@@ -20,11 +20,17 @@ class CheckOutSuccess extends Component {
                         </div>
                     </div>
                     <h2>We'll deliver your order to door once ready.</h2>
-                    <button onClick={() => { this.props.history.push('/') }}>Got It!</button>
+                    <button onClick={() => { this.props.navigate('/') }}>Got It!</button>
                 </div>
             </Auxilliary>
         );
     }
 }
 
-export default withRouter(CheckOutSuccess);
+// Wrapper component to provide navigate function
+const CheckOutSuccessWrapper = () => {
+    const navigate = useNavigate();
+    return <CheckOutSuccess navigate={navigate} />;
+};
+
+export default CheckOutSuccessWrapper;

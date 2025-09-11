@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Redirect } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import ContactData from './ContactData/ContactData';
 import classes from './CheckOut.module.css';
 import { connect } from 'react-redux';
@@ -12,11 +12,11 @@ class CheckOut extends Component {
   render() {
 
     //redirect to the main page when the user hasn't select any ingredients
-    let summary = <Redirect to='/' />;
+    let summary = <Navigate to='/' replace />;
 
     if (this.props.ings) {
       const purchaseRedirect = this.props.purchased ?
-        <Modal show={true} modalClosed={<Redirect to='/' />}>
+        <Modal show={true} modalClosed={<Navigate to='/' replace />}>
           {<CheckOutSuccess />}
         </Modal> : null
 
